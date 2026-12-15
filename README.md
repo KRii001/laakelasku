@@ -7,7 +7,7 @@ Harjoittelusovellus hoitajille ja hoitoalan opiskelijoille. Toimii nyt selaimess
 ## Ominaisuudet
 
 - Kolme tasoa: helppo, keskivaikea ja vaikea
-- Aiheet: peruslaskut, nesteet ja infuusiot, leikkaussali, anestesiamonitori, anestesialaite
+- Aiheet: peruslaskut, nesteet ja infuusiot, leikkaussali, anestesiamonitori, anestesialaite, ruiskutarrat
 - Aiheita voi valita useita kerralla
 - Valinnainen aikapaine
 - Luvut arvotaan joka kerta uudelleen
@@ -20,6 +20,9 @@ Harjoittelusovellus hoitajille ja hoitoalan opiskelijoille. Toimii nyt selaimess
 - `tehtavat.js`: tehtävät ja ohje uusien lisäämiseen
 - `monitori.js`: anestesiamonitorin tehtävät ja näytön piirto
 - `laite.js`: anestesialaitteen käyttöönottotarkistus ja erikoistilanteet
+- `tarrat.js`: ruiskutarrojen värit
+- `sw.js`: käyttö ilman verkkoa
+- `manifest.webmanifest` ja `kuvake.png`: nimi ja kuvake puhelimen kotivalikossa
 
 ## Tekninen suunnitelma
 
@@ -36,6 +39,6 @@ Sama koodi toimii kaikkialla:
 - [x] 3. Anestesiamonitorin tulkinta: mitä arvot ja käyrät tarkoittavat
 - [x] 4. Anestesialaitteen käyttö ja lisää leikkaussalilääkkeitä
 - [ ] 5. Toinen ammattilainen tarkistaa tehtävät, ja käyttäjät testaavat
-- [ ] 6. Kuvake, käyttö ilman verkkoa ja asennus kotivalikkoon
+- [x] 6. Kuvake, käyttö ilman verkkoa ja asennus kotivalikkoon
 - [ ] 7. Tietosuojaseloste ja kauppojen kuvat ja tekstit
 - [ ] 8. App Store ja Google Play
