@@ -7,7 +7,7 @@ Harjoittelusovellus hoitajille ja hoitoalan opiskelijoille. Toimii nyt selaimess
 ## Ominaisuudet
 
 - Kolme tasoa: helppo, keskivaikea ja vaikea
-- Aiheet: peruslaskut, nesteet ja infuusiot, leikkaussali
+- Aiheet: peruslaskut, nesteet ja infuusiot, leikkaussali, anestesiamonitori
 - Valinnainen aikapaine
 - Luvut arvotaan joka kerta uudelleen
 - Ratkaisu näytetään vaiheittain
@@ -17,6 +17,7 @@ Harjoittelusovellus hoitajille ja hoitoalan opiskelijoille. Toimii nyt selaimess
 
 - `index.html`: ulkoasu ja toiminta
 - `tehtavat.js`: tehtävät ja ohje uusien lisäämiseen
+- `monitori.js`: anestesiamonitorin tehtävät ja näytön piirto
 
 ## Tekninen suunnitelma
 
@@ -29,8 +30,8 @@ Sama koodi toimii kaikkialla:
 ## Vaiheet
 
 - [x] 1. Laskut, kolme tasoa, aikapaine ja leikkaussaliaihe
-- [ ] 2. Julkaisu selaimeen
-- [ ] 3. Anestesiamonitorin tulkinta: mitä arvot ja käyrät tarkoittavat
+- [x] 2. Julkaisu selaimeen
+- [x] 3. Anestesiamonitorin tulkinta: mitä arvot ja käyrät tarkoittavat
 - [ ] 4. Anestesialaitteen käyttö ja lisää leikkaussalilääkkeitä
 - [ ] 5. Toinen ammattilainen tarkistaa tehtävät, ja käyttäjät testaavat
 - [ ] 6. Kuvake, käyttö ilman verkkoa ja asennus kotivalikkoon
