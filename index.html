@@ -47,7 +47,7 @@ ol{padding-left:22px;margin:8px 0 18px}
     <h1>Lääkelaskuharjoittelu</h1>
     <form class="card" id="valinnat">
       <fieldset><legend>Taso</legend><div class="rivi" id="tasot"></div></fieldset>
-      <fieldset><legend>Aihe</legend><div class="rivi" id="aiheet"></div></fieldset>
+      <fieldset><legend>Aiheet (voit valita useita)</legend><div class="rivi" id="aiheet"></div></fieldset>
       <fieldset><legend>Aikapaine</legend><div class="rivi" id="ajat"></div></fieldset>
       <button class="paa">Aloita 10 tehtävää</button>
       <p id="ennatys" style="margin:14px 0 0"></p>
@@ -108,10 +108,22 @@ ol{padding-left:22px;margin:8px 0 18px}
     `<label><input type="radio" name="${nimi}" value="${arvo}"${arvo === oletus ? ' checked' : ''}><span>${teksti}</span></label>`).join('');
   napit('tasot', 'taso', TASOT, '1');
   napit('aiheet', 'aihe', { kaikki: 'Kaikki', ...AIHEET }, 'kaikki');
+  // Aiheita voi valita useita. "Kaikki" poistaa muut valinnat, ja yksittäinen aihe poistaa "Kaikki"-valinnan.
+  const aiheruudut = [...document.querySelectorAll('input[name=aihe]')];
+  aiheruudut.forEach(r => r.type = 'checkbox');
+  const [kaikkiRuutu, ...muutRuudut] = aiheruudut;
+  $('aiheet').addEventListener('change', e => {
+    const valittuja = muutRuudut.filter(r => r.checked).length;
+    if (e.target === kaikkiRuutu || !valittuja || valittuja === muutRuudut.length) {
+      muutRuudut.forEach(r => r.checked = false);
+      kaikkiRuutu.checked = true;
+    } else kaikkiRuutu.checked = false;
+  });
+  const valitutAiheet = () => kaikkiRuutu.checked ? Object.keys(AIHEET) : muutRuudut.filter(r => r.checked).map(r => r.value);
   napit('ajat', 'aika', AJAT, 'ei');
 
   const valinta = nimi => document.querySelector(`input[name=${nimi}]:checked`).value;
-  const avain = () => `laakelasku-${valinta('taso')}-${valinta('aihe')}-${valinta('aika')}`;
+  const avain = () => `laakelasku-${valinta('taso')}-${kaikkiRuutu.checked ? 'kaikki' : valitutAiheet().join('+')}-${valinta('aika')}`;
   const lueEnnatys = () => { try { return localStorage.getItem(avain()); } catch { return null; } };
   const naytaEnnatys = () => { const e = lueEnnatys(); $('ennatys').textContent = e === null ? '' : `Paras tuloksesi näillä valinnoilla: ${e}/${MAARA}`; };
   const nayta = id => ['alku', 'peli', 'loppu'].forEach(s => $(s).hidden = s !== id);
@@ -125,11 +137,16 @@ ol{padding-left:22px;margin:8px 0 18px}
   }
 
   function aloita() {
-    const taso = +valinta('taso'), aihe = valinta('aihe');
-    const sopivat = TEHTAVAT.filter(t => t.taso === taso && (aihe === 'kaikki' || t.aihe === aihe));
-    let jono = [];
-    while (jono.length < MAARA) jono = jono.concat(sekoita(sopivat));
-    peli = { taso, aika: valinta('aika'), jono: jono.slice(0, MAARA), nro: 0, oikein: 0, vaarat: [], avain: avain() };
+    const taso = +valinta('taso');
+    // Jokaisesta valitusta aiheesta otetaan tehtäviä vuorotellen, jotta kaikkia tulee yhtä paljon
+    const pinot = sekoita(valitutAiheet()).map(aihe => {
+      const sopivat = TEHTAVAT.filter(t => t.taso === taso && t.aihe === aihe);
+      let pino = [];
+      while (pino.length < MAARA) pino = pino.concat(sekoita(sopivat));
+      return pino;
+    });
+    const jono = Array.from({ length: MAARA }, (_, i) => pinot[i % pinot.length].pop());
+    peli = { taso, aika: valinta('aika'), jono: sekoita(jono), nro: 0, oikein: 0, vaarat: [], avain: avain() };
     nayta('peli'); kysy();
   }
 
