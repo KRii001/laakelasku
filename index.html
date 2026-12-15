@@ -95,6 +95,7 @@ ol{padding-left:22px;margin:8px 0 18px}
 
 <script src="tehtavat.js"></script>
 <script src="monitori.js"></script>
+<script src="laite.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -142,9 +143,10 @@ ol{padding-left:22px;margin:8px 0 18px}
     const pinot = sekoita(valitutAiheet()).map(aihe => {
       const sopivat = TEHTAVAT.filter(t => t.taso === taso && t.aihe === aihe);
       let pino = [];
-      while (pino.length < MAARA) pino = pino.concat(sekoita(sopivat));
+      while (sopivat.length && pino.length < MAARA) pino = pino.concat(sekoita(sopivat));
       return pino;
-    });
+    }).filter(pino => pino.length);
+    if (!pinot.length) return;
     const jono = Array.from({ length: MAARA }, (_, i) => pinot[i % pinot.length].pop());
     peli = { taso, aika: valinta('aika'), jono: sekoita(jono), nro: 0, oikein: 0, vaarat: [], avain: avain() };
     nayta('peli'); kysy();
