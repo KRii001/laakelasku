@@ -34,6 +34,7 @@ legend{font-weight:650;padding:0;margin-bottom:8px}
 #aiheet svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 button{font:inherit;font-weight:650;min-height:50px;border:0;border-radius:12px;padding:0 18px;cursor:pointer}
 .paa{background:var(--act);color:var(--actink);width:100%}
+.kieli{display:block;margin:0 0 4px auto;min-height:44px;background:none;color:var(--act);font-size:16px;padding:0}
 .lopeta{background:none;color:inherit;font-weight:500;padding:0}
 .yla{display:flex;justify-content:space-between;align-items:center}
 .ruisku{display:block;width:100%;height:auto;margin:4px 0 14px}
@@ -59,18 +60,19 @@ ol{padding-left:22px;margin:8px 0 18px}
 <body>
 <main>
   <section id="alku">
-    <h1>Lääkelaskuharjoittelu</h1>
+    <button class="kieli" id="kieli" hidden></button>
+    <h1 data-t>Lääkelaskuharjoittelu</h1>
     <form class="card" id="valinnat">
-      <fieldset><legend>Taso</legend><div class="rivi" id="tasot"></div></fieldset>
-      <fieldset><legend>Aiheet (voit valita useita)</legend><div class="rivi" id="aiheet"></div></fieldset>
-      <fieldset><legend>Aikapaine</legend><div class="rivi" id="ajat"></div></fieldset>
-      <button class="paa">Aloita 10 tehtävää</button>
+      <fieldset><legend data-t>Taso</legend><div class="rivi" id="tasot"></div></fieldset>
+      <fieldset><legend data-t>Aiheet (voit valita useita)</legend><div class="rivi" id="aiheet"></div></fieldset>
+      <fieldset><legend data-t>Aikapaine</legend><div class="rivi" id="ajat"></div></fieldset>
+      <button class="paa" data-t>Aloita 10 tehtävää</button>
       <p id="ennatys" style="margin:14px 0 0"></p>
     </form>
   </section>
 
   <section id="peli" hidden>
-    <div class="yla"><span id="monesko"></span><button class="lopeta" id="lopeta">Lopeta</button></div>
+    <div class="yla"><span id="monesko"></span><button class="lopeta" id="lopeta" data-t>Lopeta</button></div>
     <svg class="ruisku" viewBox="0 0 400 70" aria-hidden="true">
       <g fill="var(--ink)"><rect x="2" y="32" width="46" height="6" opacity=".45"/><rect x="46" y="24" width="14" height="22" rx="3"/></g>
       <rect id="neste" x="63" y="13" width="244" height="44" rx="4" fill="var(--c)"/>
@@ -86,8 +88,8 @@ ol{padding-left:22px;margin:8px 0 18px}
       <div id="vaihtoehdot" hidden></div>
       <form id="lomake">
         <div class="syotto"><input id="vastaus" inputmode="decimal" autocomplete="off" aria-label="Vastaus"><span id="yksikko"></span></div>
-        <p id="virhe" class="vaara" role="alert" hidden>Kirjoita vastaus numeroina, esim. 2,5.</p>
-        <button class="paa" id="tarkista">Tarkista</button>
+        <p id="virhe" class="vaara" role="alert" hidden data-t>Kirjoita vastaus numeroina, esim. 2,5.</p>
+        <button class="paa" id="tarkista" data-t>Tarkista</button>
       </form>
       <div id="palaute" hidden>
         <p class="tulos" id="tulos" role="status"></p>
@@ -99,23 +101,51 @@ ol{padding-left:22px;margin:8px 0 18px}
   </section>
 
   <section id="loppu" hidden>
-    <h1>Kierros valmis</h1>
+    <h1 data-t>Kierros valmis</h1>
     <div class="card">
       <p class="pisteet" id="pisteet"></p>
       <div id="kerrattavat"></div>
-      <button class="paa" id="uudestaan">Uusi kierros</button>
+      <button class="paa" id="uudestaan" data-t>Uusi kierros</button>
     </div>
   </section>
-  <p class="huom">Vain harjoitteluun. Annokset ovat esimerkkejä, eivät hoito-ohjeita. Älä käytä potilaan hoidossa. Oman yksikön ohjeet ratkaisevat aina.</p>
+  <p class="huom" data-t>Vain harjoitteluun. Annokset ovat esimerkkejä, eivät hoito-ohjeita. Älä käytä potilaan hoidossa. Oman yksikön ohjeet ratkaisevat aina.</p>
 </main>
 
 <script src="tehtavat.js"></script>
 <script src="monitori.js"></script>
 <script src="laite.js"></script>
 <script src="tarrat.js"></script>
+<script src="en.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
+  // Kieli: tallennettu valinta tai puhelimen kieli. T() kääntää tekstin, luvut siirtyvät käännökseen samassa järjestyksessä.
+  const KIELIAVAIN = 'laakelasku-kieli', onEN = typeof EN !== 'undefined';
+  let kieli = null;
+  try { kieli = localStorage.getItem(KIELIAVAIN); } catch {}
+  if (!kieli) kieli = (navigator.languages || [navigator.language || 'fi']).some(k => k.toLowerCase().startsWith('fi')) ? 'fi' : 'en';
+  const en = onEN && kieli === 'en';
+  const LUKU = /\d{1,3}(?:[\u00a0\u202f ]\d{3})+(?!\d)(?:,\d+)?|\d+(?:,\d+)?/g;
+  const L = s => en ? String(s).replace(LUKU, x => x.replace(',', '.').replace(/[\u00a0\u202f ]/g, ',')).replace(/(\d) %/g, '$1%') : String(s);
+  const T = s => {
+    if (!en) return s;
+    const luvut = [], malli = s.replace(LUKU, x => { luvut.push(L(x)); return '#'; });
+    const k = EN[malli];
+    return k ? k.replace(/#/g, () => luvut.shift()) : L(s);
+  };
+  if (en) {
+    document.documentElement.lang = 'en';
+    document.title = T(document.title);
+    document.querySelectorAll('[data-t]').forEach(e => e.textContent = T(e.textContent));
+    $('vastaus').setAttribute('aria-label', T('Vastaus'));
+    Object.keys(AIHEET).forEach(k => AIHEET[k] = T(AIHEET[k]));
+    if (typeof MITTARIT !== 'undefined') Object.values(MITTARIT).forEach(m => m[0] = T(m[0]));
+  }
+  $('kieli').hidden = !onEN;
+  $('kieli').textContent = en ? 'Suomeksi' : 'In English';
+  $('kieli').lang = en ? 'fi' : 'en';
+  $('kieli').addEventListener('click', () => { try { localStorage.setItem(KIELIAVAIN, en ? 'fi' : 'en'); } catch {} location.reload(); });
+
   const TASOT = { 1: 'Helppo', 2: 'Keskivaikea', 3: 'Vaikea' };
   const AJAT = { ei: 'Ei aikaa', rento: 'Rento', tiukka: 'Tiukka' };
   const SEKUNNIT = { rento: { 1: 45, 2: 90, 3: 150 }, tiukka: { 1: 20, 2: 45, 3: 80 } };
@@ -123,7 +153,7 @@ ol{padding-left:22px;margin:8px 0 18px}
   let peli = null, ajastin = null;
 
   const napit = (id, nimi, valinnat, oletus) => $(id).innerHTML = Object.entries(valinnat).map(([arvo, teksti]) =>
-    `<label><input type="radio" name="${nimi}" value="${arvo}"${arvo === oletus ? ' checked' : ''}><span>${teksti}</span></label>`).join('');
+    `<label><input type="radio" name="${nimi}" value="${arvo}"${arvo === oletus ? ' checked' : ''}><span>${T(teksti)}</span></label>`).join('');
   napit('tasot', 'taso', TASOT, '1');
   napit('aiheet', 'aihe', { kaikki: 'Kaikki', ...AIHEET }, 'kaikki');
   // Aiheiden värit ja kuvakkeet. Uusi aihe toimii ilman näitäkin.
@@ -159,7 +189,7 @@ ol{padding-left:22px;margin:8px 0 18px}
   const valinta = nimi => document.querySelector(`input[name=${nimi}]:checked`).value;
   const avain = () => `laakelasku-${valinta('taso')}-${kaikkiRuutu.checked ? 'kaikki' : valitutAiheet().join('+')}-${valinta('aika')}`;
   const lueEnnatys = () => { try { return localStorage.getItem(avain()); } catch { return null; } };
-  const naytaEnnatys = () => { const e = lueEnnatys(); $('ennatys').textContent = e === null ? '' : `Paras tuloksesi näillä valinnoilla: ${e}/${MAARA}`; };
+  const naytaEnnatys = () => { const e = lueEnnatys(); $('ennatys').textContent = e === null ? '' : T(`Paras tuloksesi näillä valinnoilla: ${e}/${MAARA}`); };
   const nayta = id => ['alku', 'peli', 'loppu'].forEach(s => $(s).hidden = s !== id);
   const sekoita = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 
@@ -191,19 +221,19 @@ ol{padding-left:22px;margin:8px 0 18px}
     const aihe = peli.jono[peli.nro].aihe;
     $('peli').style.setProperty('--c', aiheVari(aihe));
     $('lappu').textContent = AIHEET[aihe];
-    $('kuva').innerHTML = t.kuva || '';
-    $('monesko').textContent = `Tehtävä ${peli.nro + 1}/${MAARA}`;
-    $('kysymys').textContent = t.kysymys;
-    $('yksikko').textContent = t.yksikko || '';
+    $('kuva').innerHTML = en ? (t.kuva || '').replace(/aria-label="[^"]*"/, 'aria-label="Syringe label"') : t.kuva || '';
+    $('monesko').textContent = T(`Tehtävä ${peli.nro + 1}/${MAARA}`);
+    $('kysymys').textContent = T(t.kysymys);
+    $('yksikko').textContent = T(t.yksikko || '');
     $('monitori').hidden = !t.naytto;
-    $('monitori').innerHTML = t.naytto ? piirraMonitori(t.naytto) : '';
+    $('monitori').innerHTML = t.naytto ? piirraMonitori(Object.fromEntries(Object.entries(t.naytto).map(([k, v]) => [k, L(v)]))) : '';
     $('vaihtoehdot').hidden = !t.vaihtoehdot;
     $('vaihtoehdot').innerHTML = '';
     if (t.vaihtoehdot) sekoita(t.vaihtoehdot).forEach(v => {
       const b = document.createElement('button');
       b.type = 'button';
       if (t.tarrat) { const i = document.createElement('i'); i.style.background = tarraTausta(v); b.append(i); }
-      b.append(v); b.addEventListener('click', () => arvioi(v));
+      b.append(T(v)); b.addEventListener('click', () => arvioi(v));
       $('vaihtoehdot').append(b);
     });
     $('vastaus').value = '';
@@ -223,7 +253,7 @@ ol{padding-left:22px;margin:8px 0 18px}
   }
 
   // "2,5" ja "1 000" kelpaavat
-  const luku = s => { s = s.replace(/\s/g, '').replace(',', '.'); return /^\d*\.?\d+$/.test(s) ? Number(s) : NaN; };
+  const luku = s => { s = s.replace(/\s/g, ''); if (en && /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, ''); s = s.replace(',', '.'); return /^\d*\.?\d+$/.test(s) ? Number(s) : NaN; };
   const oikea = t => t.des === undefined ? siisti(t.vastaus) : Number((t.vastaus + 1e-9).toFixed(t.des));
   const onOikein = (x, t) => Math.abs(x - oikea(t)) <= (t.des === undefined ? 1e-6 : 0.5 * 10 ** -t.des + 1e-6);
 
@@ -232,21 +262,21 @@ ol{padding-left:22px;margin:8px 0 18px}
     peli.auki = false; clearInterval(ajastin);
     const t = peli.nyt, valinta = !!t.vaihtoehdot;
     const ok = x !== null && (valinta ? x === t.vaihtoehdot[0] : onOikein(x, t));
-    const vastaus = valinta ? t.vaihtoehdot[0] : `${n(oikea(t))} ${t.yksikko}`;
-    if (ok) peli.oikein++; else peli.vaarat.push({ kysymys: t.kysymys, vastaus });
+    const vastaus = valinta ? T(t.vaihtoehdot[0]) : `${L(n(oikea(t)))} ${T(t.yksikko)}`;
+    if (ok) peli.oikein++; else peli.vaarat.push({ kysymys: T(t.kysymys), vastaus });
     $('tulos').className = ok ? 'tulos' : 'tulos vaara';
-    $('tulos').textContent = ok ? `Oikein: ${vastaus}` : `${x === null ? 'Aika loppui' : 'Väärin'}. Oikea vastaus: ${vastaus}`;
+    $('tulos').textContent = ok ? `${T('Oikein')}: ${vastaus}` : `${T(x === null ? 'Aika loppui' : 'Väärin')}. ${T('Oikea vastaus')}: ${vastaus}`;
     const kerroin = !valinta && !ok && x ? [10, 100, 1000].find(k => onOikein(x / k, t) || onOikein(x * k, t)) : 0;
-    $('vihje').textContent = kerroin ? `Vastauksesi on ${n(kerroin)}-kertaisesti pielessä. Tarkista pilkun paikka ja yksikkömuunnos.` : '';
+    $('vihje').textContent = kerroin ? T(`Vastauksesi on ${n(kerroin)}-kertaisesti pielessä. Tarkista pilkun paikka ja yksikkömuunnos.`) : '';
     $('vaiheet').innerHTML = '';
-    t.vaiheet.forEach(v => { const li = document.createElement('li'); li.textContent = v; $('vaiheet').append(li); });
-    $('seuraava').textContent = peli.nro + 1 < MAARA ? 'Seuraava' : 'Näytä tulos';
+    t.vaiheet.forEach(v => { const li = document.createElement('li'); li.textContent = T(v); $('vaiheet').append(li); });
+    $('seuraava').textContent = peli.nro + 1 < MAARA ? T('Seuraava') : T('Näytä tulos');
     $('lomake').hidden = $('vaihtoehdot').hidden = true; $('palaute').hidden = false; $('seuraava').focus();
   }
 
   function lopeta() {
     $('pisteet').textContent = `${peli.oikein}/${MAARA}`;
-    $('kerrattavat').innerHTML = peli.vaarat.length ? '<h2>Kertaa nämä</h2>' : '<p>Kaikki oikein. Kokeile vaikeampaa tasoa tai tiukempaa aikaa.</p>';
+    $('kerrattavat').innerHTML = peli.vaarat.length ? `<h2>${T('Kertaa nämä')}</h2>` : `<p>${T('Kaikki oikein. Kokeile vaikeampaa tasoa tai tiukempaa aikaa.')}</p>`;
     peli.vaarat.forEach(v => {
       const d = document.createElement('div'), k = document.createElement('p'), a = document.createElement('p');
       d.className = 'kerrattava'; k.textContent = v.kysymys; a.textContent = v.vastaus; a.style.fontWeight = 650;
