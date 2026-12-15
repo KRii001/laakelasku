@@ -4,41 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lääkelaskuharjoittelu</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="kuvake.png">
+<link rel="apple-touch-icon" href="kuvake.png">
+<meta name="apple-mobile-web-app-title" content="Lääkelaskut">
+<meta name="theme-color" content="#f3f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1117" media="(prefers-color-scheme: dark)">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#0d5c63,#07292d);--card:light-dark(#fff,#10393e);--ink:light-dark(#10282b,#eaf6f6);--soft:light-dark(#e3f0f0,#1a4b51);--line:light-dark(#8fb3b5,#4b7f85);--act:#ffd23f;--bad:light-dark(#b3261e,#ffb4ab)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#0e1117);--card:light-dark(#fff,#181d27);--ink:light-dark(#111827,#f1f4f9);--soft:light-dark(#eef0f5,#262d3a);--line:light-dark(#b9c0cf,#4a5468);--act:light-dark(#2643e9,#6f88ff);--actink:light-dark(#fff,#0b1020);--ok:light-dark(#0a7a4a,#5fe0a3);--bad:light-dark(#c0262d,#ff9c94);--c:#8fa0ff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:560px;margin:auto;padding:20px 16px 40px}
-h1{color:#fff;font-size:clamp(26px,8.4vw,36px);line-height:1.05;margin:8px 0 18px}
+h1{font-size:clamp(26px,8.6vw,38px);font-weight:750;letter-spacing:-.02em;line-height:1.05;margin:8px 0 18px}
 h2{font-size:22px;line-height:1.3;margin:0 0 16px}
-.card{background:var(--card);border-radius:18px;padding:20px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 1px 2px #1118270f,0 12px 32px #11182714}
 [hidden]{display:none!important}
-fieldset{border:0;padding:0;margin:0 0 18px}
+fieldset{border:0;padding:0;margin:0 0 20px}
 legend{font-weight:650;padding:0;margin-bottom:8px}
 .rivi{display:flex;flex-wrap:wrap;gap:8px}
 .rivi label{flex:1 1 auto;position:relative}
 .rivi input{position:absolute;opacity:0}
-.rivi span{display:block;text-align:center;padding:10px 12px;border-radius:12px;background:var(--soft);border:2px solid transparent;cursor:pointer}
-.rivi input:checked+span{border-color:currentColor;font-weight:650}
+.rivi span{display:block;text-align:center;padding:11px 12px;border-radius:12px;background:var(--soft);cursor:pointer}
+.rivi input:checked+span{background:var(--ink);color:var(--card);font-weight:650}
 .rivi input:focus-visible+span,button:focus-visible,#vastaus:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+#aiheet{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#aiheet label:first-child{grid-column:1/-1}
+#aiheet label:not(:first-child) span{display:flex;flex-direction:column;justify-content:space-between;height:90px;text-align:left;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--c) 20%,var(--card));font-weight:600;font-size:15px;line-height:1.2}
+#aiheet label:not(:first-child) input:checked+span{background:var(--c);color:#111827;box-shadow:0 0 0 2px var(--card),0 0 0 4.5px var(--ink)}
+#aiheet svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 button{font:inherit;font-weight:650;min-height:50px;border:0;border-radius:12px;padding:0 18px;cursor:pointer}
-.paa{background:var(--act);color:#1c1a00;width:100%}
-.lopeta{background:none;color:#fff;font-weight:500;padding:0}
-.yla{display:flex;justify-content:space-between;align-items:center;color:#fff}
+.paa{background:var(--act);color:var(--actink);width:100%}
+.lopeta{background:none;color:inherit;font-weight:500;padding:0}
+.yla{display:flex;justify-content:space-between;align-items:center}
 .ruisku{display:block;width:100%;height:auto;margin:4px 0 14px}
+.lappu{display:inline-block;background:var(--c);color:#111827;font-weight:650;font-size:14px;line-height:1.3;padding:5px 10px;border-radius:7px;margin:0 0 12px}
 .syotto{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 #vastaus{font:inherit;font-size:24px;width:100%;flex:1;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:inherit}
-.monitori{background:#05090a;border-radius:12px;padding:12px;margin-bottom:16px}
+.monitori{background:#05090a;border-radius:14px;padding:12px;margin-bottom:16px}
 .monitori svg{display:block;width:100%;margin-bottom:8px}
 .arvot{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px 12px}
 .arvot b{font-size:26px;line-height:1.15;font-weight:650;white-space:nowrap}.arvot small{font-size:13px}.arvot small:first-child{display:block}
+.tarra{height:72px;border-radius:8px;border:1.5px solid #11182755;margin-bottom:16px;display:flex;justify-content:flex-end;overflow:hidden}
+.tarra i{width:26%;background:repeating-linear-gradient(#fff 0 22px,#9aa3b2 22px 23px);border-left:1.5px solid #11182755}
 #vaihtoehdot{display:grid;gap:10px}
-#vaihtoehdot button{background:var(--soft);color:inherit;text-align:left;font-weight:500;padding:12px 14px;line-height:1.35}
-.tulos{font-weight:700;font-size:20px;margin:0 0 6px}.vaara{color:var(--bad)}
+#vaihtoehdot button{background:var(--soft);color:inherit;text-align:left;font-weight:500;padding:12px 14px;line-height:1.35;display:flex;align-items:center;gap:12px}
+#vaihtoehdot i{flex:none;width:72px;height:34px;border-radius:6px;border:1.5px solid #11182755}
+.tulos{font-weight:700;font-size:20px;line-height:1.35;margin:0 0 6px;color:var(--ok)}.vaara{color:var(--bad)}
 ol{padding-left:22px;margin:8px 0 18px}
-.pisteet{font-size:56px;font-weight:750;line-height:1;margin:0 0 8px}
+.pisteet{font-size:64px;font-weight:750;letter-spacing:-.03em;line-height:1;margin:0 0 12px}
 .kerrattava{border-top:1px solid var(--line);padding:12px 0}.kerrattava p{margin:0 0 4px}
-.huom{color:#fff;font-size:14px;margin:16px 2px 0}
+.huom{font-size:14px;opacity:.75;margin:16px 2px 0}
 </style>
 </head>
 <body>
@@ -57,15 +72,16 @@ ol{padding-left:22px;margin:8px 0 18px}
   <section id="peli" hidden>
     <div class="yla"><span id="monesko"></span><button class="lopeta" id="lopeta">Lopeta</button></div>
     <svg class="ruisku" viewBox="0 0 400 70" aria-hidden="true">
-      <rect x="2" y="32" width="46" height="6" fill="#c9dcdd"/>
-      <rect x="46" y="24" width="14" height="22" rx="3" fill="#fff"/>
-      <rect x="60" y="10" width="250" height="50" rx="7" fill="#ffffff33" stroke="#fff" stroke-width="3"/>
-      <rect id="neste" x="63" y="13" width="244" height="44" rx="4" fill="#ffd23f"/>
-      <path d="M85 13v14M110 13v9M135 13v14M160 13v9M185 13v14M210 13v9M235 13v14M260 13v9M285 13v14" stroke="#fff" stroke-width="2"/>
-      <g id="manta"><rect x="307" y="13" width="10" height="44" rx="2" fill="#10282b"/><rect x="317" y="31" width="62" height="8" fill="#fff"/><rect x="379" y="16" width="8" height="38" rx="3" fill="#fff"/></g>
+      <g fill="var(--ink)"><rect x="2" y="32" width="46" height="6" opacity=".45"/><rect x="46" y="24" width="14" height="22" rx="3"/></g>
+      <rect id="neste" x="63" y="13" width="244" height="44" rx="4" fill="var(--c)"/>
+      <path d="M85 13v14M110 13v9M135 13v14M160 13v9M185 13v14M210 13v9M235 13v14M260 13v9M285 13v14" stroke="#111827" stroke-width="2" opacity=".55"/>
+      <g id="manta" fill="var(--ink)"><rect x="307" y="13" width="10" height="44" rx="2"/><rect x="317" y="31" width="62" height="8"/><rect x="379" y="16" width="8" height="38" rx="3"/></g>
+      <rect x="60" y="10" width="260" height="50" rx="7" fill="none" stroke="var(--ink)" stroke-width="3"/>
     </svg>
     <div class="card">
+      <p class="lappu" id="lappu"></p>
       <div class="monitori" id="monitori" hidden></div>
+      <div id="kuva"></div>
       <h2 id="kysymys"></h2>
       <div id="vaihtoehdot" hidden></div>
       <form id="lomake">
@@ -96,6 +112,7 @@ ol{padding-left:22px;margin:8px 0 18px}
 <script src="tehtavat.js"></script>
 <script src="monitori.js"></script>
 <script src="laite.js"></script>
+<script src="tarrat.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -109,6 +126,22 @@ ol{padding-left:22px;margin:8px 0 18px}
     `<label><input type="radio" name="${nimi}" value="${arvo}"${arvo === oletus ? ' checked' : ''}><span>${teksti}</span></label>`).join('');
   napit('tasot', 'taso', TASOT, '1');
   napit('aiheet', 'aihe', { kaikki: 'Kaikki', ...AIHEET }, 'kaikki');
+  // Aiheiden värit ja kuvakkeet. Uusi aihe toimii ilman näitäkin.
+  const ULKOASU = {
+    perus: ['#ffd21f', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>'],
+    neste: ['#5fb8f5', '<path d="M7 2h10v10a5 5 0 0 1-10 0zM12 17v5M7 8h10"/>'],
+    sali: ['#ff7a66', '<path d="M3 21l5-5M7 13l4 4M8.500 14.500l8-8 3 3-8 8zM15 4l5 5M18 6l3-3"/>'],
+    monitori: ['#b59cf7', '<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M5 12h3l2-4 3 7 2-3h4M9 21h6"/>'],
+    laite: ['#4ccf9a', '<path d="M5 21V8h14v13M5 13h14M8 8V4h3v4M14 8V4h3v4M9 17h6"/>'],
+    tarrat: ['#ff9fc9', '<path d="M3 12V4h8l10 10-8 8zM7.500 8.500h.01"/>']
+  };
+  const aiheVari = aihe => (ULKOASU[aihe] || ['#8fa0ff'])[0];
+  document.querySelectorAll('#aiheet label').forEach(l => {
+    const aihe = l.querySelector('input').value, teksti = l.querySelector('span');
+    if (aihe === 'kaikki') return;
+    l.style.setProperty('--c', aiheVari(aihe));
+    teksti.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${(ULKOASU[aihe] || ['', '<circle cx="12" cy="12" r="8"/>'])[1]}</svg><b style="font-weight:inherit">${AIHEET[aihe].replace('Anestesiam', 'Anestesia&shy;m')}</b>`;
+  });
   // Aiheita voi valita useita. "Kaikki" poistaa muut valinnat, ja yksittäinen aihe poistaa "Kaikki"-valinnan.
   const aiheruudut = [...document.querySelectorAll('input[name=aihe]')];
   aiheruudut.forEach(r => r.type = 'checkbox');
@@ -155,6 +188,10 @@ ol{padding-left:22px;margin:8px 0 18px}
   function kysy() {
     const t = peli.nyt = peli.jono[peli.nro].luo();
     peli.auki = true;
+    const aihe = peli.jono[peli.nro].aihe;
+    $('peli').style.setProperty('--c', aiheVari(aihe));
+    $('lappu').textContent = AIHEET[aihe];
+    $('kuva').innerHTML = t.kuva || '';
     $('monesko').textContent = `Tehtävä ${peli.nro + 1}/${MAARA}`;
     $('kysymys').textContent = t.kysymys;
     $('yksikko').textContent = t.yksikko || '';
@@ -164,7 +201,9 @@ ol{padding-left:22px;margin:8px 0 18px}
     $('vaihtoehdot').innerHTML = '';
     if (t.vaihtoehdot) sekoita(t.vaihtoehdot).forEach(v => {
       const b = document.createElement('button');
-      b.type = 'button'; b.textContent = v; b.addEventListener('click', () => arvioi(v));
+      b.type = 'button';
+      if (t.tarrat) { const i = document.createElement('i'); i.style.background = tarraTausta(v); b.append(i); }
+      b.append(v); b.addEventListener('click', () => arvioi(v));
       $('vaihtoehdot').append(b);
     });
     $('vastaus').value = '';
@@ -230,6 +269,7 @@ ol{padding-left:22px;margin:8px 0 18px}
   $('lopeta').addEventListener('click', alkuun);
   $('uudestaan').addEventListener('click', alkuun);
   naytaEnnatys();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
 </body>
